@@ -1,0 +1,198 @@
+CREATE DATABASE student_db;
+
+USE student_db;
+
+CREATE TABLE students (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    age INT,
+    course VARCHAR(50)
+);
+
+CREATE DATABASE student_db;
+
+-- connect to DB then run:
+CREATE TABLE students (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    age INT,
+    course VARCHAR(50)
+);
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class StudentJDBC {
+
+    static final String URL = "jdbc:mysql://localhost:3306/student_db"; // change for PostgreSQL
+    static final String USER = "root";  // your DB username
+    static final String PASS = "password"; // your DB password
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        try (Connection con = DriverManager.getConnection(URL, USER, PASS)) {
+
+            con.setAutoCommit(false); // transaction management
+
+            int choice;
+
+            do {
+                System.out.println("\n===== STUDENT MENU =====");
+                System.out.println("1. Add Student");
+                System.out.println("2. View Students");
+                System.out.println("3. Update Student");
+                System.out.println("4. Delete Student");
+                System.out.println("5. Exit");
+                System.out.print("Enter choice: ");
+                choice = sc.nextInt();
+
+                switch (choice) {
+
+                    case 1:
+                        addStudent(con, sc);
+                        break;
+
+                    case 2:
+                        viewStudents(con);
+                        break;
+
+                    case 3:
+                        updateStudent(con, sc);
+                        break;
+
+                    case 4:
+                        deleteStudent(con, sc);
+                        break;
+
+                    case 5:
+                        System.out.println("Exiting...");
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+
+            } while (choice != 5);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        sc.close();
+    }
+
+    // CREATE
+    static void addStudent(Connection con, Scanner sc) {
+        try {
+            String sql = "INSERT INTO students VALUES (?, ?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            System.out.print("Enter ID: ");
+            ps.setInt(1, sc.nextInt());
+            sc.nextLine();
+
+            System.out.print("Enter Name: ");
+            ps.setString(2, sc.nextLine());
+
+            System.out.print("Enter Age: ");
+            ps.setInt(3, sc.nextInt());
+            sc.nextLine();
+
+            System.out.print("Enter Course: ");
+            ps.setString(4, sc.nextLine());
+
+            ps.executeUpdate();
+            con.commit();
+
+            System.out.println("Student Added Successfully!");
+
+        } catch (Exception e) {
+            try { con.rollback(); } catch (Exception ex) {}
+            System.out.println("Error adding student.");
+        }
+    }
+
+    // READ
+    static void viewStudents(Connection con) {
+        try {
+            String sql = "SELECT * FROM students";
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            ResultSet rs = ps.executeQuery();
+
+            System.out.println("\n--- Student Records ---");
+            while (rs.next()) {
+                System.out.println(
+                        "ID: " + rs.getInt("id") +
+                        ", Name: " + rs.getString("name") +
+                        ", Age: " + rs.getInt("age") +
+                        ", Course: " + rs.getString("course")
+                );
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error fetching records.");
+        }
+    }
+
+    // UPDATE
+    static void updateStudent(Connection con, Scanner sc) {
+        try {
+            String sql = "UPDATE students SET name=?, age=?, course=? WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            System.out.print("Enter ID to update: ");
+            int id = sc.nextInt();
+            sc.nextLine();
+
+            System.out.print("Enter New Name: ");
+            ps.setString(1, sc.nextLine());
+
+            System.out.print("Enter New Age: ");
+            ps.setInt(2, sc.nextInt());
+            sc.nextLine();
+
+            System.out.print("Enter New Course: ");
+            ps.setString(3, sc.nextLine());
+
+            ps.setInt(4, id);
+
+            int rows = ps.executeUpdate();
+            if (rows > 0) {
+                con.commit();
+                System.out.println("Student Updated Successfully!");
+            } else {
+                System.out.println("Student not found.");
+            }
+
+        } catch (Exception e) {
+            try { con.rollback(); } catch (Exception ex) {}
+            System.out.println("Error updating student.");
+        }
+    }
+
+    // DELETE
+    static void deleteStudent(Connection con, Scanner sc) {
+        try {
+            String sql = "DELETE FROM students WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            System.out.print("Enter ID to delete: ");
+            ps.setInt(1, sc.nextInt());
+
+            int rows = ps.executeUpdate();
+            if (rows > 0) {
+                con.commit();
+                System.out.println("Student Deleted Successfully!");
+            } else {
+                System.out.println("Student not found.");
+            }
+
+        } catch (Exception e) {
+            try { con.rollback(); } catch (Exception ex) {}
+            System.out.println("Error deleting student.");
+        }
+    }
+}

@@ -1,0 +1,179 @@
+CREATE DATABASE employee_db;
+
+USE employee_db;
+
+CREATE TABLE employees (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    salary DOUBLE,
+    department VARCHAR(50)
+);
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class EmployeeJDBC {
+
+    // Change URL for PostgreSQL if needed
+    static final String URL = "jdbc:mysql://localhost:3306/employee_db";
+    static final String USER = "root";
+    static final String PASS = "password";
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        try (Connection con = DriverManager.getConnection(URL, USER, PASS)) {
+
+            int choice;
+
+            do {
+                System.out.println("\n===== EMPLOYEE MENU =====");
+                System.out.println("1. Add Employee");
+                System.out.println("2. View Employees");
+                System.out.println("3. Update Employee");
+                System.out.println("4. Delete Employee");
+                System.out.println("5. Exit");
+                System.out.print("Enter choice: ");
+                choice = sc.nextInt();
+
+                switch (choice) {
+
+                    case 1:
+                        addEmployee(con, sc);
+                        break;
+
+                    case 2:
+                        viewEmployees(con);
+                        break;
+
+                    case 3:
+                        updateEmployee(con, sc);
+                        break;
+
+                    case 4:
+                        deleteEmployee(con, sc);
+                        break;
+
+                    case 5:
+                        System.out.println("Exiting...");
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+
+            } while (choice != 5);
+
+        } catch (SQLException e) {
+            System.out.println("Database Connection Error: " + e.getMessage());
+        }
+
+        sc.close();
+    }
+
+    // CREATE
+    static void addEmployee(Connection con, Scanner sc) {
+        try {
+            String sql = "INSERT INTO employees VALUES (?, ?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            System.out.print("Enter ID: ");
+            ps.setInt(1, sc.nextInt());
+            sc.nextLine();
+
+            System.out.print("Enter Name: ");
+            ps.setString(2, sc.nextLine());
+
+            System.out.print("Enter Salary: ");
+            ps.setDouble(3, sc.nextDouble());
+            sc.nextLine();
+
+            System.out.print("Enter Department: ");
+            ps.setString(4, sc.nextLine());
+
+            ps.executeUpdate();
+            System.out.println("Employee Added Successfully!");
+
+        } catch (SQLException e) {
+            System.out.println("Error adding employee: " + e.getMessage());
+        }
+    }
+
+    // READ
+    static void viewEmployees(Connection con) {
+        try {
+            String sql = "SELECT * FROM employees";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            System.out.println("\n--- Employee Records ---");
+            while (rs.next()) {
+                System.out.println(
+                        "ID: " + rs.getInt("id") +
+                        ", Name: " + rs.getString("name") +
+                        ", Salary: " + rs.getDouble("salary") +
+                        ", Department: " + rs.getString("department")
+                );
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error fetching records: " + e.getMessage());
+        }
+    }
+
+    // UPDATE
+    static void updateEmployee(Connection con, Scanner sc) {
+        try {
+            String sql = "UPDATE employees SET name=?, salary=?, department=? WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            System.out.print("Enter ID to update: ");
+            int id = sc.nextInt();
+            sc.nextLine();
+
+            System.out.print("Enter New Name: ");
+            ps.setString(1, sc.nextLine());
+
+            System.out.print("Enter New Salary: ");
+            ps.setDouble(2, sc.nextDouble());
+            sc.nextLine();
+
+            System.out.print("Enter New Department: ");
+            ps.setString(3, sc.nextLine());
+
+            ps.setInt(4, id);
+
+            int rows = ps.executeUpdate();
+            if (rows > 0) {
+                System.out.println("Employee Updated Successfully!");
+            } else {
+                System.out.println("Employee not found.");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error updating employee: " + e.getMessage());
+        }
+    }
+
+    // DELETE
+    static void deleteEmployee(Connection con, Scanner sc) {
+        try {
+            String sql = "DELETE FROM employees WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            System.out.print("Enter ID to delete: ");
+            ps.setInt(1, sc.nextInt());
+
+            int rows = ps.executeUpdate();
+            if (rows > 0) {
+                System.out.println("Employee Deleted Successfully!");
+            } else {
+                System.out.println("Employee not found.");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error deleting employee: " + e.getMessage());
+        }
+    }
+}

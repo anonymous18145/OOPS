@@ -1,0 +1,43 @@
+// Interface
+interface Shape {
+    void draw();   // abstract method
+}
+
+// Class 1 implementing interface
+class Circle implements Shape {
+    public void draw() {
+        System.out.println("Drawing Circle");
+    }
+}
+
+// Class 2 implementing interface
+class Rectangle implements Shape {
+    public void draw() {
+        System.out.println("Drawing Rectangle");
+    }
+}
+
+// Class 3 implementing interface
+class Triangle implements Shape {
+    public void draw() {
+        System.out.println("Drawing Triangle");
+    }
+}
+
+public class InterfacePolymorphismDemo {
+
+    public static void main(String[] args) {
+
+        // Polymorphism using interface reference
+        Shape s;
+
+        s = new Circle();
+        s.draw();
+
+        s = new Rectangle();
+        s.draw();
+
+        s = new Triangle();
+        s.draw();
+    }
+}

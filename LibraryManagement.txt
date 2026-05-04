@@ -1,0 +1,140 @@
+import java.util.Scanner;
+
+class Book {
+    int id;
+    String name;
+    boolean isIssued;
+
+    // Static variable to track total books
+    static int totalBooks = 0;
+
+    // Constructor
+    Book(int id, String name) {
+        this.id = id;
+        this.name = name;
+        this.isIssued = false;
+        totalBooks++; // increase count when book is added
+    }
+
+    // Static method to show total books
+    static void showTotalBooks() {
+        System.out.println("Total Books in Library: " + totalBooks);
+    }
+
+    // Display book details
+    void display() {
+        System.out.println("ID: " + id + ", Name: " + name +
+                ", Status: " + (isIssued ? "Issued" : "Available"));
+    }
+}
+
+public class LibraryManagement {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+        Book[] library = new Book[100]; // array to store books
+        int count = 0;
+        int choice;
+
+        do {
+            System.out.println("\n===== LIBRARY MENU =====");
+            System.out.println("1. Add Book");
+            System.out.println("2. View Books");
+            System.out.println("3. Issue Book");
+            System.out.println("4. Return Book");
+            System.out.println("5. Total Books");
+            System.out.println("6. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+                    // Add Book
+                    System.out.print("Enter Book ID: ");
+                    int id = sc.nextInt();
+                    sc.nextLine(); // clear buffer
+
+                    System.out.print("Enter Book Name: ");
+                    String name = sc.nextLine();
+
+                    library[count++] = new Book(id, name);
+                    System.out.println("Book Added Successfully!");
+                    break;
+
+                case 2:
+                    // View Books
+                    if (count == 0) {
+                        System.out.println("No books available.");
+                    } else {
+                        for (int i = 0; i < count; i++) {
+                            library[i].display();
+                        }
+                    }
+                    break;
+
+                case 3:
+                    // Issue Book
+                    System.out.print("Enter Book ID to issue: ");
+                    int issueId = sc.nextInt();
+                    boolean foundIssue = false;
+
+                    for (int i = 0; i < count; i++) {
+                        if (library[i].id == issueId) {
+                            foundIssue = true;
+                            if (!library[i].isIssued) {
+                                library[i].isIssued = true;
+                                System.out.println("Book Issued Successfully!");
+                            } else {
+                                System.out.println("Book already issued.");
+                            }
+                            break;
+                        }
+                    }
+                    if (!foundIssue) {
+                        System.out.println("Book not found.");
+                    }
+                    break;
+
+                case 4:
+                    // Return Book
+                    System.out.print("Enter Book ID to return: ");
+                    int returnId = sc.nextInt();
+                    boolean foundReturn = false;
+
+                    for (int i = 0; i < count; i++) {
+                        if (library[i].id == returnId) {
+                            foundReturn = true;
+                            if (library[i].isIssued) {
+                                library[i].isIssued = false;
+                                System.out.println("Book Returned Successfully!");
+                            } else {
+                                System.out.println("Book was not issued.");
+                            }
+                            break;
+                        }
+                    }
+                    if (!foundReturn) {
+                        System.out.println("Book not found.");
+                    }
+                    break;
+
+                case 5:
+                    // Show total books
+                    Book.showTotalBooks();
+                    break;
+
+                case 6:
+                    System.out.println("Exiting... Thank you!");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice!");
+            }
+
+        } while (choice != 6);
+
+        sc.close();
+    }
+}

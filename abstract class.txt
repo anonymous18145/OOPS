@@ -1,0 +1,36 @@
+// Abstract class
+abstract class Animal {
+
+    // Abstract method (no body)
+    abstract void makeSound();
+
+    // Normal method
+    void eat() {
+        System.out.println("Animal is eating");
+    }
+}
+
+// Subclass
+class Dog extends Animal {
+
+    // Providing implementation of abstract method
+    void makeSound() {
+        System.out.println("Dog barks");
+    }
+}
+
+public class AbstractDemo {
+
+    public static void main(String[] args) {
+
+        // Cannot create object of abstract class
+        // Animal a = new Animal(); ❌
+
+        // Create object of subclass
+        Dog d = new Dog();
+
+        // Call methods
+        d.makeSound();  // implemented method
+        d.eat();        // inherited method
+    }
+}
