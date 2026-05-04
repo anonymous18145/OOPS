@@ -1,0 +1,33 @@
+class OverloadingExample {
+
+    // Overloaded method for power (int)
+    static int power(int a, int b) {
+        return (int) Math.pow(a, b);   // using Math class
+    }
+
+    // Overloaded method for power (double)
+    static double power(double a, double b) {
+        return Math.pow(a, b);
+    }
+
+    // Overloaded method for absolute (int)
+    static int absolute(int a) {
+        return Math.abs(a);   // using Math class
+    }
+
+    // Overloaded method for absolute (double)
+    static double absolute(double a) {
+        return Math.abs(a);
+    }
+
+    public static void main(String[] args) {
+
+        // Power calculations
+        System.out.println("Power (int): " + power(2, 3));
+        System.out.println("Power (double): " + power(2.5, 2));
+
+        // Absolute calculations
+        System.out.println("Absolute (int): " + absolute(-10));
+        System.out.println("Absolute (double): " + absolute(-5.75));
+    }
+}
